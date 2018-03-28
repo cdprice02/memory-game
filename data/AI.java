@@ -2,10 +2,7 @@ package data;
 
 import static helpers.Clock.delta;
 
-import java.util.ArrayList;
 import java.util.Random;
-
-import org.lwjgl.input.Mouse;
 
 public class AI extends Player
 {
@@ -15,12 +12,12 @@ public class AI extends Player
 	public boolean active, first, matchTimeStart, wasMatch, correct;
 	private String difficultyString, name;
 	public float timeSinceAttemptedMatch;
-	private int difficulty, ID, currentPair, score;
+	private int difficulty, ID, currentPair;
 
 	public AI(Board board, String name, int ID, String difficulty)
 	{
 		super(board, name, ID);
-		
+
 		this.board = board;
 		this.name = name;
 		this.ID = ID;
@@ -87,13 +84,12 @@ public class AI extends Player
 			count++;
 		}
 	}
-	
+
 	public void update()
 	{
 		// continues match time
 		if(matchTimeStart)
 		{
-			active = false;
 			timeSinceAttemptedMatch += delta();
 		}
 
@@ -101,46 +97,36 @@ public class AI extends Player
 		// was not a match
 		if(timeSinceAttemptedMatch >= 2)
 		{
-			if(wasMatch)
+			if(!wasMatch)
 			{
-				active = true;
-			}
-			else
-			{
-				active = false;
-				
 				pickedTiles[0].flip();
 				pickedTiles[1].flip();
-				
+
 				first = true;
-				
+
 				Game.changeActivePlayer();
 			}
 
 			endAttemptedMatchTime();
 		}
-		
+
 		if(first)
 		{
 			correct = true;
 		}
-		
+
 		if(!matchTimeStart && active)
 		{
 			first = false;
 			boolean moreTiles = true;
-			
+
 			if(correct && moreTiles)
 			{
 				takeTurn();
-				
+
 				moreTiles = checkForTiles();
 			}
-			else if(!moreTiles)
-			{
-				Game.changeActivePlayer();
-			}
-			
+
 			startAttemptedMatchTime();
 		}
 	}
@@ -152,20 +138,22 @@ public class AI extends Player
 
 		System.out.println(pickedTiles[0].getID());
 		System.out.println(pickedTiles[1].getID());
-		
+
 		correct = checkInput(pickedTiles[0], pickedTiles[1]);
-		
+
 		if(wasMatch)
 		{
-			Game.flippedTiles.add(pickedTiles[0].getTileNum());
-			Game.flippedTiles.add(pickedTiles[1].getTileNum());
-			
+			Game.adjustAvailableMatches(pickedTiles[0].getID());
+
 			score(1);
 		}
 		else
 		{
 			pickedTiles[0].flip();
 			pickedTiles[1].flip();
+			
+			Game.flippedTiles.remove(Game.flippedTiles.size() - 1);
+			Game.flippedTiles.remove(Game.flippedTiles.size() - 1);
 		}
 	}
 
@@ -179,14 +167,14 @@ public class AI extends Player
 		{
 			pickedTiles[0] = determineTile(matches[currentPair][0]);
 			pickedTiles[1] = determineTile(matches[currentPair][1]);
-			
+
 			Game.adjustAvailableMatches(currentPair);
 
-			currentPair++;
+			adjustCurrentPair();
 
 			Game.flippedTiles.add(pickedTiles[0].getTileNum());
 			Game.flippedTiles.add(pickedTiles[1].getTileNum());
-			
+
 			pickedTiles[0].flip();
 			pickedTiles[1].flip();
 		}
@@ -194,73 +182,87 @@ public class AI extends Player
 		{
 			pickedTiles[0] = determineTile(matches[currentPair][0]);
 			pickedTiles[1] = determineTile(matches[currentPair][1]);
-			
+
 			Game.adjustAvailableMatches(currentPair);
 
-			currentPair++;
+			adjustCurrentPair();
 
 			Game.flippedTiles.add(pickedTiles[0].getTileNum());
 			Game.flippedTiles.add(pickedTiles[1].getTileNum());
-			
+
 			pickedTiles[0].flip();
 			pickedTiles[1].flip();
 		}
 		else
-		{	
+		{
 			int[] guess = new int[2];
 			int guessNum = 0;
 			boolean goodGuess = false;
-			
+
 			while(!goodGuess)
 			{
 				guessNum = rand.nextInt(Game.availableMatches.size());
-				
+
 				guess[0] = matches[Game.availableMatches.get(guessNum) - 1][rand.nextInt(2)];
-				
-				for(int i = 0; i < Game.flippedTiles.size(); i++)
+
+				if(Game.flippedTiles.size() != 0)
 				{
-					if(guess[0] != Game.flippedTiles.get(i))
+					for(int i = 0; i < Game.flippedTiles.size(); i++)
 					{
-						goodGuess = true;
-					}
-					else
-					{
-						goodGuess = false;
+						if(guess[0] != Game.flippedTiles.get(i))
+						{
+							goodGuess = true;
+						}
+						else
+						{
+							goodGuess = false;
+						}
 					}
 				}
+				else
+				{
+					goodGuess = true;
+				}
 			}
-			
+
 			goodGuess = false;
-			
+
 			while(!goodGuess)
 			{
 				guessNum = rand.nextInt(Game.availableMatches.size());
-				
+
 				guess[1] = matches[Game.availableMatches.get(guessNum) - 1][rand.nextInt(2)];
 
-				for(int i = 0; i < Game.flippedTiles.size(); i++)
+				if(Game.flippedTiles.size() != 0)
 				{
-					if(guess[1] != Game.flippedTiles.get(i))
+					for(int i = 0; i < Game.flippedTiles.size(); i++)
 					{
-						goodGuess = true;
-					}
-					else
-					{
-						goodGuess = false;
+						if(guess[1] != Game.flippedTiles.get(i) && determineTile(guess[1]).getID() != determineTile(guess[0]).getID())
+						{
+							goodGuess = true;
+						}
+						else
+						{
+							goodGuess = false;
+						}
 					}
 				}
+				else
+				{
+					goodGuess = true;
+				}
 			}
-			
+
 			int[] tile1 = Game.undetermineTileNum(guess[0]);
 			int[] tile2 = Game.undetermineTileNum(guess[1]);
-			
-			board.getTile(tile1[0], tile2[1]).flip();
-			board.getTile(tile1[0], tile2[1]).flip();
-			
+
 			pickedTiles[0] = board.getTile(tile1[0], tile1[1]);
 			pickedTiles[1] = board.getTile(tile2[0], tile2[1]);
+
+			Game.flippedTiles.add(guess[0]);
+			Game.flippedTiles.add(guess[1]);
 		}
-		
+
 		return pickedTiles;
 	}
 
@@ -295,16 +297,12 @@ public class AI extends Player
 		if(board.isMatch(tile1, tile2))
 		{
 			wasMatch = true;
-
-			score(1);
 		}
 		else
 		{
 			wasMatch = false;
 
 			System.out.println("Not a match");
-			
-			Game.changeActivePlayer();
 		}
 
 		return wasMatch;
@@ -313,16 +311,12 @@ public class AI extends Player
 	// checks the input of tiles
 	public boolean checkInput(Tile firstTile, Tile secondTile)
 	{
-		startAttemptedMatchTime();
 		boolean isMatch = checkForMatch(firstTile, secondTile);
 
 		if(!isMatch)
 		{
 			firstTile.setClickable(true);
 			secondTile.setClickable(true);
-			
-			Game.flippedTiles.remove(Game.flippedTiles.size() - 1);
-			Game.flippedTiles.remove(Game.flippedTiles.size() - 1);
 		}
 
 		return isMatch;
@@ -336,18 +330,48 @@ public class AI extends Player
 	private void startAttemptedMatchTime()
 	{
 		matchTimeStart = true;
-		active = false;
 	}
 
 	public void endAttemptedMatchTime()
 	{
 		matchTimeStart = false;
 		timeSinceAttemptedMatch = 0;
-		active = true;
 	}
 
-	private void score(int i)
+	private void adjustCurrentPair()
 	{
-		score += i;
+		boolean end = false;
+
+		while(!end)
+		{
+			if(Game.flippedTiles.size() != 0)
+			{
+				for(int i = 0; i < Game.availableMatches.size(); i++)
+				{
+					if(currentPair < 18 && currentPair == Game.availableMatches.get(i))
+					{
+						end = false;
+						break;
+					}
+					else
+					{
+						end = true;
+					}
+				}
+			}
+			else
+			{
+				end = true;
+			}
+			
+			currentPair++;
+		}
+	}
+	
+	public void reset()
+	{
+		super.reset();
+		
+		currentPair = 0;
 	}
 }

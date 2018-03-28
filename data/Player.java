@@ -168,7 +168,7 @@ public class Player
 		active = true;
 	}
 
-	private void score(int i)
+	public void score(int i)
 	{
 		score += i;
 	}
