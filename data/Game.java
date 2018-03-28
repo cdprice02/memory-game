@@ -82,11 +82,6 @@ public class Game
 	
 	private void setUpAvailableMatches()
 	{
-		while(availableMatches.size() > 0)
-		{
-			availableMatches.remove(availableMatches.size() - 1);
-		}
-		
 		for(int i = 1; i <= 18; i++)
 		{
 			availableMatches.add(i);
@@ -247,18 +242,7 @@ public class Game
 		board.reset();
 		players[0].reset();
 		players[1].reset();
-		reset();
 		
 		players[0].setActive(true);
-	}
-	
-	public void reset()
-	{
-		setUpAvailableMatches();
-		
-		while(flippedTiles.size() > 0)
-		{
-			flippedTiles.remove(flippedTiles.size() - 1);
-		}
 	}
 }

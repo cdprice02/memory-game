@@ -15,6 +15,8 @@ import helpers.StateManager;
 import helpers.StateManager.GameState;
 import ui.UI;
 
+import org.newdawn.slick.Color;
+
 public class MainMenu
 {
 	private UI menuUI;
@@ -61,5 +63,7 @@ public class MainMenu
 	public void draw()
 	{
 		drawQuadTex(texture, 0, 0, Artist.WIDTH, Artist.HEIGHT);
+		
+		menuUI.drawString(20, 50, "Match 'em Up", Color.green);
 	}
 }
