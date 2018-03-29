@@ -15,6 +15,9 @@ public class StateManager
 	public static Game game;
 	public static MainMenu mainMenu;
 	public static Options options;
+	public static int maxRounds = 1;
+	public static boolean pvp = false;
+	public static String AIDifficulty = "e";
 
 	public static void update()
 	{
@@ -23,7 +26,7 @@ public class StateManager
 			case GAME:
 				if(game == null)
 				{
-					game = new Game();
+					game = new Game(maxRounds, pvp, AIDifficulty);
 				}
 				if(!game.isPaused())
 				{

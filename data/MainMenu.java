@@ -15,8 +15,6 @@ import helpers.StateManager;
 import helpers.StateManager.GameState;
 import ui.UI;
 
-import org.newdawn.slick.Color;
-
 public class MainMenu
 {
 	private UI menuUI;
@@ -25,10 +23,10 @@ public class MainMenu
 	public MainMenu()
 	{
 		menuUI = new UI();
-		int buttonWidth = 400, buttonHeight = 200, buttonX = (WIDTH / 2 - buttonWidth / 2);
-		menuUI.addButton("Play", "PlayButton", buttonX, (int) (HEIGHT * 0.4f), buttonWidth, buttonHeight);
+		int buttonWidth = 256, buttonHeight = 128, buttonX = (WIDTH / 2 - buttonWidth / 2);
+		menuUI.addButton("Play", "PlayButton", buttonX, (int) (HEIGHT * 0.35f), buttonWidth, buttonHeight);
 		menuUI.addButton("Options", "OptionsButton", buttonX, (int) (HEIGHT * 0.55f), buttonWidth, buttonHeight);
-		menuUI.addButton("Quit", "exitButton", buttonX, (int) (HEIGHT * 0.7f), buttonWidth, buttonHeight);
+		menuUI.addButton("Quit", "exitButton", buttonX, (int) (HEIGHT * 0.75f), buttonWidth, buttonHeight);
 	}
 
 	// Check if button is clicked and if so do an action
@@ -43,7 +41,7 @@ public class MainMenu
 
 			if(menuUI.isButtonClicked("Options"))
 			{
-				//StateManager.setState(GameState.OPTIONS);
+				StateManager.setState(GameState.OPTIONS);
 			}
 
 			if(menuUI.isButtonClicked("Quit"))
@@ -63,7 +61,5 @@ public class MainMenu
 	public void draw()
 	{
 		drawQuadTex(texture, 0, 0, Artist.WIDTH, Artist.HEIGHT);
-		
-		menuUI.drawString(20, 50, "Match 'em Up", Color.green);
 	}
 }
