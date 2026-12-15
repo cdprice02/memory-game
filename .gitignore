@@ -1,0 +1,13 @@
+# build output
+bin/
+*.class
+
+# Eclipse and editor state
+.metadata/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+._*
